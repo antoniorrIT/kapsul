@@ -14,3 +14,7 @@ frontend/dist/
 .vercel
 .env*
 !.env.example
+
+# Copias de conflicto de iCloud ("archivo 2.ext")
+* 2
+* 2.*

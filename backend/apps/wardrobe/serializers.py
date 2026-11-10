@@ -5,6 +5,8 @@ from .models import Garment
 
 class GarmentSerializer(serializers.ModelSerializer):
     category_label = serializers.CharField(source="get_category_display", read_only=True)
+    # Nº de looks guardados que usan la prenda (para avisar antes de borrarla)
+    outfits_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Garment
@@ -22,6 +24,7 @@ class GarmentSerializer(serializers.ModelSerializer):
             "image",
             "times_worn",
             "last_worn_at",
+            "outfits_count",
             "created_at",
         ]
         read_only_fields = ["id", "times_worn", "last_worn_at", "created_at"]

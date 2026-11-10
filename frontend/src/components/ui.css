@@ -59,6 +59,10 @@
 .btn-primary:active:not(:disabled) {
   transform: scale(0.98);
 }
+.btn-primary--danger {
+  background: var(--danger);
+  color: #ffffff;
+}
 .btn-primary--lg {
   min-height: 50px;
   font-size: 16px;
@@ -96,6 +100,9 @@
   border: 1px solid var(--border);
   color: var(--text);
   flex-shrink: 0;
+}
+.icon-btn--danger {
+  color: var(--danger);
 }
 .icon-btn--lg {
   width: 44px;

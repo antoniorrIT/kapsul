@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { garmentsApi } from '../api/endpoints'
 import type { Category } from '../api/types'
 import { ColorSwatch } from '../components/ColorSwatch'
+import { Sheet } from '../components/Sheet'
 import { GarmentIcon } from '../components/GarmentIcon'
 import { Pill } from '../components/Pill'
 import { toast } from '../components/Toast'
@@ -36,6 +37,9 @@ export default function AddGarment() {
   const [season, setSeason] = useState('all')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [outfitsCount, setOutfitsCount] = useState(0)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   // Modo edición: carga la prenda
   useEffect(() => {
@@ -44,6 +48,7 @@ export default function AddGarment() {
       .get(Number(id))
       .then((g) => {
         setName(g.name)
+        setOutfitsCount(g.outfits_count ?? 0)
         setCategory(g.category)
         setColor(swatchByHex(g.color_hex) ?? { name: g.color_name || g.color_hex, hex: g.color_hex })
         setColorTouched(true)
@@ -140,10 +145,17 @@ export default function AddGarment() {
   }
 
   async function onDelete() {
-    if (!id || !confirm('¿Eliminar esta prenda de tu armario?')) return
-    await garmentsApi.remove(Number(id))
-    toast('Prenda eliminada')
-    navigate('/', { replace: true })
+    if (!id) return
+    setDeleting(true)
+    try {
+      await garmentsApi.remove(Number(id))
+      toast('Prenda eliminada de tu armario')
+      navigate('/', { replace: true })
+    } catch (err) {
+      setDeleting(false)
+      setDeleteOpen(false)
+      setError((err as Error).message)
+    }
   }
 
   const busy = status === 'removing'
@@ -160,9 +172,20 @@ export default function AddGarment() {
           <X size={18} />
         </button>
         <h1 className="form-head__title">{editing ? 'Editar Prenda' : 'Nueva Prenda'}</h1>
-        <button type="button" className="btn-text" onClick={reset} disabled={editing}>
-          {editing ? '' : 'Limpiar'}
-        </button>
+        {editing ? (
+          <button
+            type="button"
+            className="icon-btn icon-btn--danger form-head__action"
+            onClick={() => setDeleteOpen(true)}
+            aria-label="Eliminar prenda"
+          >
+            <Trash2 size={18} />
+          </button>
+        ) : (
+          <button type="button" className="btn-text" onClick={reset}>
+            Limpiar
+          </button>
+        )}
       </header>
 
       <div className="photo-box">
@@ -273,10 +296,38 @@ export default function AddGarment() {
       {error && <p className="form-error">{error}</p>}
 
       {editing && (
-        <button type="button" className="btn-text btn-danger delete-link" onClick={onDelete}>
-          <Trash2 size={16} /> Eliminar prenda
+        <button
+          type="button"
+          className="btn-secondary btn-danger delete-btn"
+          onClick={() => setDeleteOpen(true)}
+        >
+          <Trash2 size={18} /> Eliminar prenda
         </button>
       )}
+
+      <Sheet open={deleteOpen} title="¿Eliminar esta prenda?" onClose={() => setDeleteOpen(false)}>
+        <p className="muted t-body" style={{ marginBottom: 20 }}>
+          «{name || 'Esta prenda'}» desaparecerá de tu armario y ya no se usará en el generador.
+          {outfitsCount > 0 &&
+            (outfitsCount === 1
+              ? ' Está en 1 look guardado: si se queda con menos de 2 prendas, también se eliminará.'
+              : ` Está en ${outfitsCount} looks guardados: los que se queden con menos de 2 prendas también se eliminarán.`)}
+        </p>
+        <div className="sheet-actions">
+          <button type="button" className="btn-secondary" onClick={() => setDeleteOpen(false)}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className="btn-primary btn-primary--danger"
+            onClick={onDelete}
+            disabled={deleting}
+          >
+            {deleting ? <LoaderCircle size={18} className="spin" /> : <Trash2 size={18} />}
+            Eliminar
+          </button>
+        </div>
+      </Sheet>
 
       <footer className="sticky-footer">
         <button type="submit" className="btn-primary btn-primary--lg" disabled={saving || busy}>

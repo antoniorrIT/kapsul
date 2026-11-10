@@ -84,3 +84,30 @@ class ApiFlowTests(APITestCase):
         self.assertEqual(s["usage_ratio"], 1.0)
         self.assertEqual(s["wears_last_30_days"], 1)
         self.assertEqual(len(s["history"]), 1)
+
+    def test_delete_garment_removes_incomplete_outfits(self):
+        self.auth()
+
+        def g(name, cat):
+            return self.client.post(
+                "/api/wardrobe/garments/", {"name": name, "category": cat, "color_hex": "#000000"}
+            ).data["id"]
+
+        top, bottom, shoes, top2 = g("A", "top"), g("B", "bottom"), g("C", "shoes"), g("D", "top")
+        look2 = self.client.post("/api/outfits/", {"garment_ids": [top2, bottom]}, format="json").data["id"]
+        look3 = self.client.post(
+            "/api/outfits/", {"garment_ids": [top, bottom, shoes]}, format="json"
+        ).data["id"]
+        self.client.post(f"/api/outfits/{look2}/wear/")
+
+        # La API indica cuántos looks usan la prenda
+        self.assertEqual(self.client.get(f"/api/wardrobe/garments/{bottom}/").data["outfits_count"], 2)
+
+        r = self.client.delete(f"/api/wardrobe/garments/{bottom}/")
+        self.assertEqual(r.status_code, 204)
+        self.assertEqual(self.client.get(f"/api/wardrobe/garments/{bottom}/").status_code, 404)
+        # El look de 2 prendas queda incompleto -> se borra (con su historial)
+        self.assertEqual(self.client.get(f"/api/outfits/{look2}/").status_code, 404)
+        # El de 3 prendas sigue con 2
+        self.assertEqual(len(self.client.get(f"/api/outfits/{look3}/").data["garments"]), 2)
+        self.assertEqual(self.client.get("/api/stats/").data["wears_last_30_days"], 0)

@@ -31,6 +31,7 @@ export interface Garment {
   image: string | null
   times_worn: number
   last_worn_at: string | null
+  outfits_count: number
   created_at: string
 }
 

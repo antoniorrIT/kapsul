@@ -125,11 +125,12 @@ fieldset .field__label {
   gap: 6px;
   font-size: 14px;
 }
-.delete-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
+.form-head__action {
+  justify-self: end;
+}
+.delete-btn {
+  margin-top: 4px;
+  margin-bottom: 8px;
 }
 .sticky-footer {
   position: fixed;
