@@ -111,3 +111,25 @@ class ApiFlowTests(APITestCase):
         # El de 3 prendas sigue con 2
         self.assertEqual(len(self.client.get(f"/api/outfits/{look3}/").data["garments"]), 2)
         self.assertEqual(self.client.get("/api/stats/").data["wears_last_30_days"], 0)
+
+
+class EnsureSuperuserTests(APITestCase):
+    def test_creates_once_and_does_not_reset_password(self):
+        import os
+        from unittest import mock
+
+        from django.core.management import call_command
+
+        from apps.accounts.models import User
+
+        env = {"DJANGO_SUPERUSER_EMAIL": "Admin@Kapsul.app", "DJANGO_SUPERUSER_PASSWORD": "Primera-123!"}
+        with mock.patch.dict(os.environ, env):
+            call_command("ensure_superuser", stdout=open(os.devnull, "w"))
+        admin = User.objects.get(email="admin@kapsul.app")
+        self.assertTrue(admin.is_superuser and admin.is_staff)
+        admin.set_password("Cambiada-456!")
+        admin.save()
+        with mock.patch.dict(os.environ, {**env, "DJANGO_SUPERUSER_PASSWORD": "Otra-789!"}):
+            call_command("ensure_superuser", stdout=open(os.devnull, "w"))
+        admin.refresh_from_db()
+        self.assertTrue(admin.check_password("Cambiada-456!"))

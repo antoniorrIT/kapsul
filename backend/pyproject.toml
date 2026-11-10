@@ -20,4 +20,4 @@ dependencies = [
 [tool.vercel.scripts]
 # Se ejecuta en Vercel tras instalar las dependencias (uv.lock).
 # Las migraciones usan la conexión directa de Neon (sin pooler).
-build = "DATABASE_URL=$DATABASE_URL_UNPOOLED python manage.py migrate --noinput && DATABASE_URL=$DATABASE_URL_UNPOOLED python manage.py seed_demo --if-missing && python manage.py collectstatic --noinput"
+build = "DATABASE_URL=$DATABASE_URL_UNPOOLED python manage.py migrate --noinput && DATABASE_URL=$DATABASE_URL_UNPOOLED python manage.py seed_demo --if-missing && DATABASE_URL=$DATABASE_URL_UNPOOLED python manage.py ensure_superuser && python manage.py collectstatic --noinput"
