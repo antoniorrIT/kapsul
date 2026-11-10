@@ -47,8 +47,18 @@ LOOKS = [
 class Command(BaseCommand):
     help = "Crea el usuario demo@kapsul.app con prendas y looks de ejemplo"
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--if-missing",
+            action="store_true",
+            help="No hace nada si el usuario demo ya existe (para el build de Vercel)",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
+        if options["if_missing"] and User.objects.filter(email=EMAIL).exists():
+            self.stdout.write("Usuario demo ya existe; no se modifica.")
+            return
         User.objects.filter(email=EMAIL).delete()
         user = User.objects.create_user(
             EMAIL,

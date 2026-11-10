@@ -59,7 +59,7 @@ class Garment(models.Model):
         blank=True,
     )
     brand = models.CharField("marca", max_length=60, blank=True)
-    image = models.ImageField("foto", upload_to="garments/%Y/%m/", null=True, blank=True)
+    image = models.ImageField("foto", upload_to="garments/%Y/%m/", null=True, blank=True, max_length=500)
 
     times_worn = models.PositiveIntegerField(default=0)
     last_worn_at = models.DateField(null=True, blank=True)

@@ -47,7 +47,7 @@ class User(AbstractUser):
     preferred_style = models.CharField(
         "estilo preferido", max_length=20, choices=Style.choices, default=Style.CASUAL
     )
-    avatar = models.ImageField(upload_to="avatars/", null=True, blank=True)
+    avatar = models.ImageField(upload_to="avatars/", null=True, blank=True, max_length=500)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

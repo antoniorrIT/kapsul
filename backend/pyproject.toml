@@ -1,0 +1,23 @@
+[project]
+name = "kapsul-backend"
+version = "0.1.0"
+description = "API de Kapsul (Django + PostgreSQL)"
+requires-python = ">=3.12"
+dependencies = [
+    "django==5.2.19",
+    "djangorestframework==3.18.3",
+    "djangorestframework-simplejwt==5.5.1",
+    "django-cors-headers==4.9.0",
+    "psycopg[binary]==3.3.8",
+    "pillow==13.0.0",
+    "python-dotenv==1.2.4",
+    "requests==2.34.2",
+    "vercel==0.12.2",
+    "dj-database-url==3.1.2",
+    "whitenoise==6.12.0",
+]
+
+[tool.vercel.scripts]
+# Se ejecuta en Vercel tras instalar las dependencias (uv.lock).
+# Las migraciones usan la conexión directa de Neon (sin pooler).
+build = "DATABASE_URL=$DATABASE_URL_UNPOOLED python manage.py migrate --noinput && DATABASE_URL=$DATABASE_URL_UNPOOLED python manage.py seed_demo --if-missing && python manage.py collectstatic --noinput"

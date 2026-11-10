@@ -74,6 +74,30 @@ Abre http://localhost:5173. Vite redirige `/api` y `/media` a Django (puerto 800
 requieren HTTPS fuera de `localhost`; en local se puede usar "Galería" para subir fotos y
 buscar la ciudad a mano.
 
+## Despliegue en Vercel (gratuito)
+
+Producción: **https://kapsul-olive.vercel.app** — un único proyecto de Vercel con dos
+*services* (`vercel.json`): `frontend` (Vite) y `backend` (Django). `/api/*` va a Django y el
+resto al frontend. Funciones en `fra1` (Frankfurt), junto a la base de datos.
+
+| Recurso | Servicio gratuito |
+|---|---|
+| Base de datos | Neon Postgres (plan `free_v3`, Frankfurt) vía Vercel Marketplace → `DATABASE_URL` |
+| Fotos de prendas | Vercel Blob `kapsul-fotos` (público) → `BLOB_READ_WRITE_TOKEN` |
+| Clave de Django | Variable cifrada `DJANGO_SECRET_KEY` |
+
+En cada build, `backend/pyproject.toml` (`[tool.vercel.scripts] build`) ejecuta
+`migrate`, `seed_demo --if-missing` y `collectstatic` desde los servidores de Vercel.
+Las dependencias de Python se instalan desde `backend/uv.lock` (regenerar con `uv lock`
+si cambias `pyproject.toml`).
+
+```bash
+vercel deploy --prod     # desde kapsul/
+```
+
+> Las fotos en producción se guardan en un store **público**: las URLs llevan un sufijo
+> aleatorio y no se listan, pero cualquiera con el enlace puede verlas.
+
 ## API REST
 
 Todas las rutas (salvo registro/login) requieren `Authorization: Bearer <token>`.
